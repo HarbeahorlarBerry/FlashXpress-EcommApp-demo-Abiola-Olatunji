@@ -16,10 +16,13 @@ export const sendMail = async ({ mailFrom, mailTo, subject, body }) => {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS,
       },
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 15000,
     });
 
     const info = await transporter.sendMail({
-      from: mailFrom,
+      from: mailFrom || process.env.EMAIL_USER,
       to: mailTo,
       subject,
       html: body,
@@ -27,7 +30,7 @@ export const sendMail = async ({ mailFrom, mailTo, subject, body }) => {
 
     return info;
   } catch (error) {
-    console.log("Email error:", error.message);
+    console.error("Email error:", error.message);
     throw error;
   }
 };
