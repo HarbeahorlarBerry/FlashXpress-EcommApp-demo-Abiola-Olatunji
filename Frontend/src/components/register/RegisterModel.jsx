@@ -162,7 +162,7 @@ export default function RegisterModal({
 
     setSubmitting(true);
     try {
-      const { data } = await api.post("/api/auth/register/send-otp", {
+      const { data } = await api.post("/auth/register/send-otp", {
         gmail: cleanEmail,
       });
       setGmail(cleanEmail);
@@ -187,7 +187,7 @@ export default function RegisterModal({
 
     setSubmitting(true);
     try {
-      const { data } = await api.post("/api/auth/register/verify-otp", {
+      const { data } = await api.post("/auth/register/verify-otp", {
         gmail,
         otp: cleanOtp,
       });
@@ -220,7 +220,7 @@ export default function RegisterModal({
 
     setSubmitting(true);
     try {
-      const { data } = await api.post("/api/auth/register", {
+      const { data } = await api.post("/auth/register", {
         gmail,
         username: username.trim(),
         password,
