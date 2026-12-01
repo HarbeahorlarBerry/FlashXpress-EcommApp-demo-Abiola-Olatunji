@@ -7,6 +7,33 @@ import crypto from "crypto";
 // ======================
 export const sendMail = async ({ mailFrom, mailTo, subject, body }) => {
   try {
+    const sender = mailFrom || process.env.EMAIL_FROM || process.env.EMAIL_USER;
+
+    // Prefer HTTPS API on cloud hosts (such as Render) when RESEND_API_KEY is set
+    if (process.env.RESEND_API_KEY) {
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: sender,
+          to: [mailTo],
+          subject,
+          html: body,
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.message || `Resend API error (${response.status})`);
+      }
+
+      return data;
+    }
+
     const port = Number(process.env.EMAIL_PORT) || 465;
     const transporter = nodemailer.createTransport({
       host: process.env.EMAIL_HOST,
@@ -22,7 +49,7 @@ export const sendMail = async ({ mailFrom, mailTo, subject, body }) => {
     });
 
     const info = await transporter.sendMail({
-      from: mailFrom || process.env.EMAIL_USER,
+      from: sender,
       to: mailTo,
       subject,
       html: body,
